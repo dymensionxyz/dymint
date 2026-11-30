@@ -225,3 +225,21 @@ func fullNodeConfig() config.NodeConfig {
 		},
 	}
 }
+
+func TestTEEIntervalValidation(t *testing.T) {
+	for _, interval := range []time.Duration{0, -time.Second, time.Second} {
+		nc := config.DefaultConfig("")
+		nc.TeeEnabled = true
+		nc.TeeInterval = interval
+		err := nc.BlockManagerConfig.Validate()
+		if (err != nil) != (interval <= 0) {
+			t.Errorf("interval %s: unexpected error %v", interval, err)
+		}
+	}
+	nc := config.DefaultConfig("")
+	nc.TeeEnabled = false
+	nc.TeeInterval = 0
+	if err := nc.BlockManagerConfig.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}

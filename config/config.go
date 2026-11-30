@@ -138,6 +138,9 @@ func (nc NodeConfig) Validate() error {
 
 // Validate BlockManagerConfig
 func (c BlockManagerConfig) Validate() error {
+	if c.TeeEnabled && c.TeeInterval <= 0 {
+		return fmt.Errorf("tee_interval must be positive when TEE is enabled")
+	}
 	if c.BlockTime < MinBlockTime {
 		return fmt.Errorf("block_time cannot be less than %s", MinBlockTime)
 	}
